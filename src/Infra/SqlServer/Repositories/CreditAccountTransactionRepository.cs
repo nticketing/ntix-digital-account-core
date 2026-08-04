@@ -1,31 +1,27 @@
-﻿using Infra.SqlServer.Repositories.Data;
+﻿using Infra.SqlServer.Connection.Interfaces;
+using Infra.SqlServer.Repositories.Interfaces;
+using Infra.SqlServer.Repositories.Models;
 using Microsoft.Data.SqlClient;
 using System.Data;
-using System.Data.Common;
-using System.Transactions;
 
 namespace Infra.SqlServer.Repositories;
 
-public sealed class CreditAccountTransactionRepository
+public sealed class CreditAccountTransactionRepository : ICreditAccountTransactionRepository
 {
-    private readonly SqlConnection _sqlConnection;
+    private readonly ISqlServerConnectionManager _connectionManager;
 
-    public CreditAccountTransactionRepository()
+    public CreditAccountTransactionRepository(ISqlServerConnectionManager connectionManager)
     {
-        _sqlConnection = new SqlConnection(string.Empty);
+        _connectionManager = connectionManager;
     }
 
     public async Task<CreditAccountResult> CreditAsync(CreditAccountRequest request, CancellationToken cancellationToken = default)
     {
-        await _sqlConnection.OpenAsync(cancellationToken);
+        var connection = await _connectionManager.TryConnectionAsync(cancellationToken);
 
-        await using var command = _sqlConnection.CreateCommand();
+        await using var command = connection.CreateCommand();
         command.AddProcedureConfiguration();
         command.AddParameters(request);
-
-        await using var reader = await command
-            .ExecuteReaderAsync(cancellationToken)
-            .ConfigureAwait(false);
 
         var statusCodeParameter = new SqlParameter("@StatusCode", SqlDbType.Int)
         {
@@ -36,22 +32,17 @@ public sealed class CreditAccountTransactionRepository
         AccountBalanceSnapshot? balance = null;
         AccountTransactionRecord? transaction = null;
 
-        if (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
         {
-            var statusCode = (CreditAccountStatusCode)(int)statusCodeParameter.Value!;
-
-            if (statusCode == CreditAccountStatusCode.Success)
+            if (await reader.ReadAsync(cancellationToken))
             {
                 balance = MapBalance(reader);
                 transaction = MapTransaction(reader);
-
-                return new CreditAccountResult(statusCode, balance, transaction);
             }
-
-            return new CreditAccountResult(statusCode);
         }
 
-        throw new NotImplementedException();
+        var statusCode = (CreditAccountStatusCode)(int)statusCodeParameter.Value!;
+        return new CreditAccountResult(statusCode, balance, transaction);
     }
 
     private static AccountBalanceSnapshot MapBalance(SqlDataReader reader) => new(

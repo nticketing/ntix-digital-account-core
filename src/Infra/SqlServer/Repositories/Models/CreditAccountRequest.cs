@@ -1,4 +1,4 @@
-namespace Infra.SqlServer.Repositories.Data;
+namespace Infra.SqlServer.Repositories.Models;
 
 public sealed record CreditAccountRequest(
     Guid AccountId,

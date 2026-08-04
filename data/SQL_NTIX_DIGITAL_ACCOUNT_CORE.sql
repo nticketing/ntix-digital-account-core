@@ -243,6 +243,7 @@ BEGIN
         t.OccurredAt 
     FROM @BalanceResult b
     CROSS JOIN @TransactionResult t;
+    RETURN;
 END;
 GO
 

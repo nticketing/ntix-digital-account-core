@@ -1,4 +1,6 @@
 
+using Infra.SqlServer;
+
 namespace WebApi;
 
 public sealed class Program
@@ -7,8 +9,11 @@ public sealed class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-
         builder.Services.AddControllers();
+
+        builder.Services
+            .AddSqlServerData(builder.Configuration)
+            .AddRepositories();
 
         var app = builder.Build();
 
