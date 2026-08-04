@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/data/">
     <File Path="data/SQL_NTIX_DIGITAL_ACCOUNT_CORE.sql" />
+    <File Path="data/SQL_NTIX_DIGITAL_ACCOUNT_CORE_HELPERS_UTILIZATION.sql" />
   </Folder>
   <Folder Name="/devops/">
     <File Path="devops/docker-compose.yml" />
@@ -10,6 +11,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Domain/Domain.csproj" />
+    <Project Path="src/Infra/Infra.csproj" Id="f7b49c6a-1a0c-4712-a478-6dff8aa29acb" />
     <Project Path="src/WebApi/WebApi.csproj" />
   </Folder>
   <Folder Name="/tsts/" />
